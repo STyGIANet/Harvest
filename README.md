@@ -1,6 +1,6 @@
 # Harvest
 
-This repository contains the code and scripts required to reproduce the simulation results presented in the **Harvest** paper.
+This repository contains the code and scripts required to reproduce the simulation results presented in the [Harvest (SIGCOMM 26)](https://dl.acm.org/doi/abs/10.1145/3789240.3829166) paper.
 
 The repository includes:
 
