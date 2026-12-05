@@ -107,6 +107,15 @@ RUN wget https://github.com/nlohmann/json/releases/download/v3.11.3/json.hpp && 
     mkdir -p /usr/local/include/nlohmann && \
     mv json.hpp /usr/local/include/nlohmann/
 
+### ====== Plotting dependencies (hardware-emulation, compute-sync) ======
+## LaTeX is required by the compute-sync plotting scripts (text.usetex)
+RUN apt-get -y install --no-install-recommends \
+    texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+    texlive-fonts-recommended texlive-fonts-extra cm-super dvipng
+## matplotlib 3.11 changes the default box plot colors, so keep it below 3.11
+RUN pip3 install --no-cache-dir "matplotlib<3.11"
+### ======================================================
+
 
 ### ================== Finalize ==========================
 ## Move to the application directory

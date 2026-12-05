@@ -11,14 +11,25 @@ The steps below describe how to run each experiment end-to-end, from compilation
 
 ## Prerequisites
 
-Before running the experiments, please ensure:
+The experiments are split between two environments:
 
-* A machine with **at least two physical NVIDIA GPUs**
-* NVIDIA driver and CUDA toolkit correctly installed and compatible
-* CUDA is available in your environment (e.g., `nvcc --version` works)
-* Python 3 with standard scientific packages (e.g., `numpy`, `pandas`, `matplotlib`)
+* **On the host:** the CUDA steps (compiling and running the experiments)
+* **In the Harvest Docker container:** the plotting scripts
 
-All compilation steps are handled automatically by the provided bash scripts.
+You need on the host:
+
+* **At least two physical NVIDIA GPUs** for Experiment 1 (Experiment 2 runs on one GPU)
+* An NVIDIA driver and the **CUDA toolkit**, with `nvcc` on your `PATH`
+
+### Step 0a: Check the CUDA setup
+
+Make sure the NVIDIA driver and CUDA toolkit are correctly installed and compatible, and that CUDA is available in your environment (e.g., `nvcc --version` and `nvidia-smi` both work).
+
+### Step 0b: Set up the plotting environment
+
+Build the Harvest Docker image and start the container by following the [root README](../README.md#docker-setup). It already includes Python, LaTeX, and the pinned plotting packages. Inside the container, plotting commands are run from `/app/compute-sync`.
+
+The CUDA commands below run on the host from the `compute-sync` folder. The plotting commands run in the Docker container.
 
 ---
 
@@ -41,10 +52,8 @@ This experiment measures **master/worker synchronization latency** on two physic
 
 ### Step 1: Run the experiment
 
-From the repository root, run:
-
 ```bash
-./run_p2p_exp.sh
+bash run_p2p_exp.sh
 ```
 
 This script:
@@ -65,10 +74,10 @@ This file contains the synchronization latency results and serves as input to th
 
 ### Step 2: Generate the figure
 
-Run the Python plotting script:
+In the Docker container (from `/app/compute-sync`), run the Python plotting script:
 
 ```bash
-python sync_latency_figure.py
+python3 sync_latency_figure.py
 ```
 
 ### Result
@@ -95,10 +104,8 @@ This experiment measures the runtime of the **Harvest dynamic programming algori
 
 ### Step 1: Run the experiments
 
-Execute the following script from the command line:
-
 ```bash
-./dp_schedule_corrected_run_experiments.sh
+bash dp_schedule_corrected_run_experiments.sh
 ```
 
 This script:
@@ -119,10 +126,10 @@ This file contains all timing measurements required for plotting.
 
 ### Step 2: Generate the box plot
 
-Run the Python plotting script:
+In the Docker container (from `/app/compute-sync`), run the Python plotting script:
 
 ```bash
-python dp_schedule_plot_boxPlot.py
+python3 dp_schedule_plot_boxPlot.py
 ```
 
 ### Result
@@ -144,6 +151,3 @@ dp_schedule_boxplot.pdf
 ---
 
 If you encounter issues or want to extend these experiments (e.g., different GPU counts or repetition factors), the bash scripts are the best place to start.
-
-
-

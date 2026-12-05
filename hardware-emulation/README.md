@@ -2,7 +2,16 @@
 
 This directory contains the NCCL/MPI microbenchmark and analysis used for the paper's 8-GPU hardware-emulation results. Each MPI rank controls one GPU. For a given permutation, every rank sends one chunk to its destination and receives one chunk from the rank mapped to it. Measurements for the distance-1, distance-2, and distance-4 permutations are combined to emulate the steps of Recursive Doubling schedules.
 
+## Overview
+
+This directory has two parts:
+
+1. **Collecting measurements** (build and run the benchmark). This needs the 8-GPU testbed described below and runs **on the host, outside Docker**.
+2. **Generating plots** from the measurement CSV files. This needs only Python, and runs **inside the Harvest Docker container**. The CSV files used in the paper are included in this directory, so you can reproduce the plots without the testbed.
+
 ## Requirements
+
+Collecting measurements (on the host):
 
 - Eight CUDA-capable GPUs reachable through MPI
 - Eight network cards corresponding to eight GPUs (routing as described in the paper)
@@ -11,7 +20,10 @@ This directory contains the NCCL/MPI microbenchmark and analysis used for the pa
 - An MPI implementation providing `mpicxx` and `mpirun`
 - `nswrap`
 	- This is a custom script we have on our servers that exports NCCL configuration and runs the rest of the bash command 
-- Python with `numpy`, `pandas`, `matplotlib`, and `seaborn` for plotting
+
+Generating plots (in the Harvest Docker container):
+
+- The Harvest Docker container already includes Python with `numpy`, `pandas`, `matplotlib`, and `seaborn`.
 
 The `hostfile` describes the eight hosts. Replace its addresses, or set `HOSTFILE` to a different MPI hostfile. Set `NP` if the MPI process count is not eight; the experiment's permutations are written for eight ranks and must also be changed for another
 size.
@@ -51,17 +63,18 @@ The CSV files contain the measurements used for the paper, so copy them before r
 
 ## Generate plots
 
-Run:
+Start the Harvest Docker container by following the build and run steps in the [root README](../README.md#docker-setup). Then, inside the container, run:
 
 ```bash
+cd /app/hardware-emulation
 python3 plot.py
 ```
+
+No GPUs or additional Python setup are needed.
+
+### Output
 
 By default, the script reads `alpha-beta.csv` and `static_results.csv` from this directory and writes PDFs to `hardware-emulation/plots/`.
-
-```bash
-python3 plot.py
-```
 
 | Paper figure | Generated file | Description |
 | --- | --- | --- |

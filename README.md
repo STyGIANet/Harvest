@@ -10,26 +10,6 @@ The repository includes:
 * The ASTRA-sim distributed machine learning system simulator
 * Scripts for reproducing paper results
 
-## Requirements
-
-#### Docker
-Before starting, please make sure to install [Docker](https://docs.docker.com/engine/install/ubuntu/) on your machine.
-#### Gurobi License Setup
-Please also be sure to obtain a [Gurobi](https://www.gurobi.com/) license. The license is required to run the topology synthesizer.
-We have used the free academic license for our experiments.
-
-Please rename the license file to `gurobi.lic` and place it in the Harvest base directory before continuing.
-
-##### Note on gurobi license:
-If a Gurobi license cannot be obtained, you may comment out **lines 90–105** in the `Dockerfile`, which contain the Gurobi setup.
-
-All required topology files are provided in:
-
-```text
-Harvest/astra-sim/acad/reconfigurable-topologies
-```
-
-Therefore, even without access to a Gurobi license, you can still run the simulations using the provided topology files.
 ## Repository Setup
 
 Clone the repository along with its submodules:
@@ -38,15 +18,49 @@ Clone the repository along with its submodules:
 git clone --recurse-submodules git@github.com:STyGIANet/Harvest.git
 cd Harvest
 ```
-Build the Docker image, then run the container with the current host directory mounted to Docker's internal /app directory.
+If you cloned it without the `--recurse-submodules` flag, then please run the following command:
+```
+git submodule update --init --recursive
+```
+
+## Docker Setup
+
+Most experiments run inside a Docker container. The image includes the ASTRA-sim and ns-3 build dependencies, Gurobi, Python with the plotting packages, and LaTeX. Only the CUDA experiments run outside Docker, on the host.
+
+#### Docker
+Before starting, please make sure to install [Docker](https://docs.docker.com/engine/install/ubuntu/) on your machine.
+#### Gurobi License Setup
+The Docker image includes the Gurobi setup, so please also be sure to obtain a [Gurobi](https://www.gurobi.com/) license.
+We have used the free academic license for our experiments.
+
+Please rename the license file to `gurobi.lic` and place it in the Harvest base directory before continuing.
+
+##### Note on gurobi license:
+If a Gurobi license cannot be obtained, you may comment out **lines 88–103** in the `Dockerfile`, which contain the Gurobi setup. The `synthesis` experiments need Gurobi, but the `astra-sim` simulations do not.
+
+All required topology files are provided in:
+
+```text
+Harvest/astra-sim/acad/reconfigurable-topologies
+```
+
+Therefore, even without access to a Gurobi license, you can still run the simulations using the provided topology files.
+
+#### Build and run the container
+Build the Docker image, then run the container with the current host directory mounted to Docker's internal /app directory:
 ```bash
 docker build --no-cache -t harvest:latest -f Dockerfile .
 docker run -it -v $(pwd):/app harvest:latest bash
 ```
-Once you have started the Docker container, you can navigate to the individual folders to run the experiments described in our paper:
+The build downloads and compiles several dependencies and takes a while. Inside the container, the repository is available at `/app`.
 
-* `astra-sim` folder (main): Network simulation experiments corresponding to Figures 5 and 9(b).
-* `synthesis`folder: Topology synthesis and numerical evaluation, including replication of Figure 8.
-* `hardware-emulation` folder: Hardware experiment replication on an 8-GPU testbed, covering *Figures 6, 7, and 9(a).
-* `compute-sync` folder: Synchronization experiments corresponding to Figures 10 and 11.
+## Experiments
 
+Each folder has its own README with step-by-step instructions. Follow the README of the experiment you want to reproduce:
+
+| Folder | Reproduces | Where it runs |
+| --- | --- | --- |
+| [`astra-sim`](astra-sim/README.md) (main) | Network simulation, Figures 5 and 9(b) | Docker container |
+| [`synthesis`](synthesis/README.md) | Topology synthesis and numerical evaluation, Figure 8 | Docker container |
+| [`hardware-emulation`](hardware-emulation/README.md) | Hardware experiments, Figures 6, 7, and 9(a) | Measurements: host with the 8-GPU testbed. Plots: Docker container |
+| [`compute-sync`](compute-sync/README.md) | Synchronization experiments, Figures 10 and 11 | CUDA experiments: host with NVIDIA GPUs. Plots: Docker container |

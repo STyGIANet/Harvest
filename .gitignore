@@ -10,3 +10,9 @@ hardware-emulation/*
 
 # Generated figures (keep after the negations above so they still apply)
 **/*.pdf
+
+# Synthesis outputs
+synthesis/dump/
+synthesis/nlohmann/
+synthesis/topologies/
+synthesis/collectives/

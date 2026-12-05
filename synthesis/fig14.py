@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""
+Figure 14: Swing all-reduce on 2-D and 3-D shapes; Static, BvN and Best heatmaps. Run by run-figure14.sh.
+"""
+
+import numpy as np
+import json
+
+COLL_DIR="collectives/"
+TOPO_DIR="topologies/"
+DUMP_DIR="dump/"
+
+ALPHAS=[10, 100, 500, 1000, 5000, 10000]
+BANDWIDTHS=[100, 200, 400, 800, 640, 1200, 2400, 3600, 7200]
+# Reconfiguration delays swept (ns); the largest value is the static baseline
+ALPHARS=[10, 100, 1000, 10000, 100000, 1000000, 100000000]
+DELTAS=[10, 50, 100, 500, 1000, 5000, 10000]
+MESSAGE_SIZES=[1024, 4096, 16384, 65536, 262144, 1048576, 4194304, 16777216, 67108864, 268435456]
+MESSAGE_NAMES=["1KB", "4KB", "16KB", "64KB", "256KB", "1MB", "4MB", "16MB", "64MB", "256MB"]
+
+LOGGING=0
+RELAXATION=0
+
+# Experiment parameters (bandwidth, alpha, delta)
+BANDWIDTHS=[800]
+ALPHAS=[500]
+DELTAS=[500]
+RD=0
+
+
+# Parse synthesis results: ALG N P MSG BW ALPHA DELTA ALPHA_R RELAXATION cost num_reconfigs
+out = open("numerical-results-fig14.csv", "w")
+PORTS=[4]
+NODES=["16x4", "8x8"]
+ALGS=["all-reduce-swing-nd"]
+
+# 2-D shapes: 16x4 and 8x8, 4 ports
+for N in NODES:
+	for BANDWIDTH in BANDWIDTHS:
+		for ALPHA, DELTA in zip(ALPHAS, DELTAS):
+			for ALPHA_R in ALPHARS:
+				for P in PORTS:
+					for ALG in ALGS:
+						for IDX in range(len(MESSAGE_SIZES)):
+
+							MESSAGE_SIZE=MESSAGE_SIZES[IDX]
+							MESSAGE_NAME=MESSAGE_NAMES[IDX]
+
+							COLLECTIVE_FILE = COLL_DIR + f"collective-{ALG}-{N}-{P}-{MESSAGE_NAME}.json"
+							OUTFILE= TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
+							DUMPFILE= DUMP_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.dump"
+							
+							with open(OUTFILE, "r") as f:
+							    res = json.load(f)
+							    cost = res["cost"]
+							    num_of_reconfigs = res["num_of_reconfigs"]
+							    print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,cost,num_of_reconfigs, file=out)
+
+PORTS=[6]
+NODES=["8x4x2", "16x2x2"]
+ALGS=["all-reduce-swing-nd"]
+
+# 3-D shapes: 8x4x2 and 16x2x2, 6 ports
+for N in NODES:
+	for BANDWIDTH in BANDWIDTHS:
+		for ALPHA, DELTA in zip(ALPHAS, DELTAS):
+			for ALPHA_R in ALPHARS:
+				for P in PORTS:
+					for ALG in ALGS:
+						for IDX in range(len(MESSAGE_SIZES)):
+
+							MESSAGE_SIZE=MESSAGE_SIZES[IDX]
+							MESSAGE_NAME=MESSAGE_NAMES[IDX]
+
+							COLLECTIVE_FILE = COLL_DIR + f"collective-{ALG}-{N}-{P}-{MESSAGE_NAME}.json"
+							OUTFILE= TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
+							DUMPFILE= DUMP_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.dump"
+							
+							with open(OUTFILE, "r") as f:
+							    res = json.load(f)
+							    cost = res["cost"]
+							    num_of_reconfigs = res["num_of_reconfigs"]
+							    print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,cost,num_of_reconfigs, file=out)
+
+out.close()
+
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+import matplotlib
+import matplotlib.colors as mcolors
+import matplotlib.ticker as mticker
+from mpl_toolkits.mplot3d import Axes3D
+from matplotlib.patches import Patch
+import matplotlib.cm as cm
+import os
+
+
+# Load the parsed results
+df = pd.read_csv("numerical-results-fig14.csv", delimiter=" ", dtype={"n": str}, usecols=[0, 1, 2, 3, 4, 5, 6, 7, 9, 10], names=[
+                 "alg", "n", "ports", "msgname", "bw", "alpha", "delta", "alphar", "cost", "numreconfig"])
+
+# Output directory for the plots
+plotsdir="plots/"
+os.makedirs(plotsdir, exist_ok=True)
+
+
+MESSAGE_SIZES = [1024, 4096, 16384, 65536, 262144, 1048576,
+    4194304, 16777216, 67108864, 268435456]
+MESSAGE_NAMES = ["1KB", "4KB", "16KB", "64KB", "256KB",
+    "1MB", "4MB", "16MB", "64MB", "256MB"]
+ALPHARS = [10, 100, 1000, 10000, 100000, 1000000]
+ALPHAR_NAMES = [r'$10$ns', r'$100$ns', r'$1\mu$s',
+    r'$10\mu$s', r'$100\mu$s', r'$1$ms']
+
+
+# White-to-dark-gray colormap for the heatmaps
+cmap = mcolors.LinearSegmentedColormap.from_list(
+        "CustomGrayMap",
+        [
+            (0.0, "white"),
+            (0.01, "#d9d9d9"),
+            (0.2, "#969696"),
+            (1.0, "#252525")
+        ]
+    )
+matplotlib.rcParams.update({'font.size': 36})
+
+
+# 2-D Swing all-reduce (Figure 14 a,b,e,f,i,j)
+ALPHA = 500
+DELTA = 500
+STATIC = 100000000
+BVN = 10
+
+NUM_PORTS = [4]
+NODES = ["16x4", "8x8"]
+SIZES={}
+SIZES["4x4"]=16
+SIZES["8x4"]=32
+SIZES["16x4"]=64
+SIZES["8x8"]=64
+
+
+for PORTS in NUM_PORTS:
+    for N in NODES:
+        if str(N) == str(PORTS):
+            continue
+        dat = df[(df["alg"] == "all-reduce-swing-nd") & (df["ports"] == PORTS) &
+                  (df["alpha"] == ALPHA) & (df["delta"] == DELTA) & (df["n"] == N)]
+        print(dat["numreconfig"])
+        
+        arr = np.zeros((len(MESSAGE_NAMES),len(ALPHARS)))
+        arr1 = np.zeros((len(MESSAGE_NAMES),len(ALPHARS)))
+        arr2 = np.zeros((len(MESSAGE_NAMES),len(ALPHARS)))
+        
+        for i in range(len(MESSAGE_SIZES)):
+            STATICCOST=list(dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==STATIC)]["cost"])
+            BVNCOST=list(dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==BVN)]["cost"])
+            if (len(STATICCOST)==0):
+                continue
+            STATICCOST=max(STATICCOST)
+            BVNCOST=max(BVNCOST)
+            for j in range(len(ALPHARS)):
+                arr[i][j] = STATICCOST/dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==ALPHARS[j])]["cost"].iloc[0]
+                arr1[i][j] = (BVNCOST+np.log2(int(SIZES[N]))*2*ALPHARS[j])/dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==ALPHARS[j])]["cost"].iloc[0]
+                arr2[i][j] = min([BVNCOST+np.log2(int(SIZES[N]))*2*ALPHARS[j], STATICCOST])/dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==ALPHARS[j])]["cost"].iloc[0]
+                print(arr1[i][j],ALPHARS[j])
+        
+        # Static / Harvest heatmap
+        fig, ax = plt.subplots(1,1,figsize=(10, 8))
+        local_max = np.max(arr)
+        vmax = local_max if local_max > 1 else 1.05
+        norm = mcolors.Normalize(vmin=1, vmax=vmax)
+        ax = sns.heatmap(arr, cmap=cmap, norm=norm, cbar_kws={'label': f'Static / Harvest'})
+        cbar = ax.collections[0].colorbar
+        cbar.ax.yaxis.set_major_formatter(mticker.FormatStrFormatter('%.1f'))
+        ax.set_xticklabels(ALPHAR_NAMES,rotation=45,ha='right')
+        ax.set_yticklabels(MESSAGE_NAMES,rotation=20)
+        ax.set_xlabel("Reconfiguration delay")
+        ax.set_ylabel("Message size")
+        fig.tight_layout()
+        fig.savefig(plotsdir+f'{list(dat["alg"])[0]}-static-{N}-{PORTS}.pdf')
+        
+        # BvN / Harvest heatmap
+        fig1, ax1 = plt.subplots(1,1,figsize=(10, 8))
+        local_max = np.max(arr1)
+        vmax = local_max if local_max > 1 else 1.05
+        norm = mcolors.LogNorm(vmin=1, vmax=vmax)
+        ax1 = sns.heatmap(arr1, cmap=cmap, norm=norm, cbar_kws={'label': f'BvN / Harvest'})
+        cbar = ax1.collections[0].colorbar
+        cbar.ax.yaxis.set_major_formatter(mticker.FormatStrFormatter('%.0f'))
+        ax1.set_xticklabels(ALPHAR_NAMES,rotation=45,ha='right')
+        ax1.set_yticklabels(MESSAGE_NAMES,rotation=20)
+        ax1.set_xlabel("Reconfiguration delay")
+        ax1.set_ylabel("Message size")
+        fig1.tight_layout()
+        fig1.savefig(plotsdir+f'{list(dat["alg"])[0]}-BvN-{N}-{PORTS}.pdf')
+
+        # Best / Harvest heatmap
+        fig2, ax2 = plt.subplots(1,1,figsize=(10, 8))
+        local_max = np.max(arr2)
+        vmax = local_max if local_max > 1 else 1.05
+        norm = mcolors.Normalize(vmin=1, vmax=vmax)
+        ax2 = sns.heatmap(arr2, cmap=cmap, norm=norm, cbar_kws={'label': f'Best / Harvest'})
+        cbar = ax2.collections[0].colorbar
+        cbar.ax.yaxis.set_major_formatter(mticker.FormatStrFormatter('%.1f'))
+        ax2.set_xticklabels(ALPHAR_NAMES,rotation=45,ha='right')
+        ax2.set_yticklabels(MESSAGE_NAMES,rotation=20)
+        ax2.set_xlabel("Reconfiguration delay")
+        ax2.set_ylabel("Message size")
+        fig2.tight_layout()
+        fig2.savefig(plotsdir+f'{list(dat["alg"])[0]}-Best-{N}-{PORTS}.pdf')
+
+
+# 3-D Swing all-reduce (Figure 14 c,d,g,h,k,l)
+ALPHA = 500
+DELTA = 500
+STATIC = 100000000
+BVN = 10
+
+NUM_PORTS = [6]
+NODES = ["8x4x2", "16x2x2"]
+
+
+for PORTS in NUM_PORTS:
+    for N in NODES:
+        if str(N) == str(PORTS):
+            continue
+        dat = df[(df["alg"] == "all-reduce-swing-nd") & (df["ports"] == PORTS) &
+                  (df["alpha"] == ALPHA) & (df["delta"] == DELTA) & (df["n"] == N)]
+        print(dat["numreconfig"])
+        
+        arr = np.zeros((len(MESSAGE_NAMES),len(ALPHARS)))
+        arr1 = np.zeros((len(MESSAGE_NAMES),len(ALPHARS)))
+        arr2 = np.zeros((len(MESSAGE_NAMES),len(ALPHARS)))
+        
+        for i in range(len(MESSAGE_SIZES)):
+            STATICCOST=list(dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==STATIC)]["cost"])
+            BVNCOST=list(dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==BVN)]["cost"])
+            if (len(STATICCOST)==0):
+                continue
+            STATICCOST=max(STATICCOST)
+            BVNCOST=max(BVNCOST)
+            for j in range(len(ALPHARS)):
+                arr[i][j] = STATICCOST/dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==ALPHARS[j])]["cost"].iloc[0]
+                arr1[i][j] = (BVNCOST+np.log2(int(64))*2*ALPHARS[j])/dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==ALPHARS[j])]["cost"].iloc[0]
+                arr2[i][j] = min([BVNCOST+np.log2(int(64))*2*ALPHARS[j], STATICCOST])/dat[(dat["msgname"]==MESSAGE_NAMES[i])&(dat["alphar"]==ALPHARS[j])]["cost"].iloc[0]
+                print(arr1[i][j],ALPHARS[j])
+        
+        # Static / Harvest heatmap
+        fig, ax = plt.subplots(1,1,figsize=(10, 8))
+        local_max = np.max(arr)
+        vmax = local_max if local_max > 1 else 1.05
+        norm = mcolors.Normalize(vmin=1, vmax=vmax)
+        ax = sns.heatmap(arr, cmap=cmap, norm=norm, cbar_kws={'label': f'Static / Harvest'})
+        cbar = ax.collections[0].colorbar
+        cbar.ax.yaxis.set_major_formatter(mticker.FormatStrFormatter('%.1f'))
+        ax.set_xticklabels(ALPHAR_NAMES,rotation=45,ha='right')
+        ax.set_yticklabels(MESSAGE_NAMES,rotation=20)
+        ax.set_xlabel("Reconfiguration delay")
+        ax.set_ylabel("Message size")
+        fig.tight_layout()
+        fig.savefig(plotsdir+f'{list(dat["alg"])[0]}-static-{N}-{PORTS}.pdf')
+        
+        # BvN / Harvest heatmap
+        fig1, ax1 = plt.subplots(1,1,figsize=(10, 8))
+        local_max = np.max(arr1)
+        vmax = local_max if local_max > 1 else 1.05
+        norm = mcolors.LogNorm(vmin=1, vmax=vmax)
+        ax1 = sns.heatmap(arr1, cmap=cmap, norm=norm, cbar_kws={'label': f'BvN / Harvest'})
+        cbar = ax1.collections[0].colorbar
+        cbar.ax.yaxis.set_major_formatter(mticker.FormatStrFormatter('%.0f'))
+        ax1.set_xticklabels(ALPHAR_NAMES,rotation=45,ha='right')
+        ax1.set_yticklabels(MESSAGE_NAMES,rotation=20)
+        ax1.set_xlabel("Reconfiguration delay")
+        ax1.set_ylabel("Message size")
+        fig1.tight_layout()
+        fig1.savefig(plotsdir+f'{list(dat["alg"])[0]}-BvN-{N}-{PORTS}.pdf')
+
+        # Best / Harvest heatmap
+        fig2, ax2 = plt.subplots(1,1,figsize=(10, 8))
+        local_max = np.max(arr2)
+        vmax = local_max if local_max > 1 else 1.05
+        norm = mcolors.Normalize(vmin=1, vmax=vmax)
+        ax2 = sns.heatmap(arr2, cmap=cmap, norm=norm, cbar_kws={'label': f'Best / Harvest'})
+        cbar = ax2.collections[0].colorbar
+        cbar.ax.yaxis.set_major_formatter(mticker.FormatStrFormatter('%.1f'))
+        ax2.set_xticklabels(ALPHAR_NAMES,rotation=45,ha='right')
+        ax2.set_yticklabels(MESSAGE_NAMES,rotation=20)
+        ax2.set_xlabel("Reconfiguration delay")
+        ax2.set_ylabel("Message size")
+        fig2.tight_layout()
+        fig2.savefig(plotsdir+f'{list(dat["alg"])[0]}-Best-{N}-{PORTS}.pdf')

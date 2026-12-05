@@ -1,30 +1,70 @@
-
 # Setup
 
-The synthesis requires Gurobi software. It can be downloaded here: https://www.gurobi.com/downloads/gurobi-software/. The solver also requires a license. An academic license can be obtained for free on the website.
+Run all commands in this folder inside the Harvest Docker container (see the [root README](../README.md#docker-setup)). The container already provides Gurobi (with its license), the Python packages used by the plotting scripts, and the `nlohmann` JSON headers, so no further setup is needed.
 
-In our local directory, we have `gurobi1300`, and set the bash environment as follows. Edit `config.sh` file if your gurobi directory is located elsewhere. 
+# Reproduce the paper figures
 
-```
-source config.sh
-```
+Each figure has its own script. It builds the scheduler, generates the collectives, synthesizes the schedules, and creates the plots:
 
-The following steps setup the python environment and install any dependencies
-
-```
-uv venv .venv
-source .venv/bin/activate
-uv pip install --upgrade pip
-uv pip install -r requirements.txt
+```bash
+./run-figure8.sh  <max-parallel-jobs>
+./run-figure14.sh <max-parallel-jobs>
+./run-figure15.sh <max-parallel-jobs>
 ```
 
-The c++ version requires json package installed:
+`max-parallel-jobs` is required. It is the number of schedules synthesized at the same time (e.g., `./run-figure8.sh 8`).
 
-```
-sudo apt install nlohmann-json3-dev
-```
+| Script | Paper figure |
+| --- | --- |
+| `run-figure8.sh` | Figure 8 |
+| `run-figure14.sh` | Figure 14 |
+| `run-figure15.sh` | Figure 15 |
 
-# Generate collectives
+Intermediate files are written to `collectives/` (collectives), `topologies/` (synthesized schedules), `dump/` (logs), and `numerical-results-fig<N>.csv` (parsed results). The figures are written to `plots/`:
+
+| Paper figure | Generated file |
+| --- | --- |
+| Figure 8 | `plots/all-to-all-nd-3d.pdf` |
+| Figure 14(a) | `plots/all-reduce-swing-nd-static-8x8-4.pdf` |
+| Figure 14(b) | `plots/all-reduce-swing-nd-static-16x4-4.pdf` |
+| Figure 14(c) | `plots/all-reduce-swing-nd-static-8x4x2-6.pdf` |
+| Figure 14(d) | `plots/all-reduce-swing-nd-static-16x2x2-6.pdf` |
+| Figure 14(e) | `plots/all-reduce-swing-nd-BvN-8x8-4.pdf` |
+| Figure 14(f) | `plots/all-reduce-swing-nd-BvN-16x4-4.pdf` |
+| Figure 14(g) | `plots/all-reduce-swing-nd-BvN-8x4x2-6.pdf` |
+| Figure 14(h) | `plots/all-reduce-swing-nd-BvN-16x2x2-6.pdf` |
+| Figure 14(i) | `plots/all-reduce-swing-nd-Best-8x8-4.pdf` |
+| Figure 14(j) | `plots/all-reduce-swing-nd-Best-16x4-4.pdf` |
+| Figure 14(k) | `plots/all-reduce-swing-nd-Best-8x4x2-6.pdf` |
+| Figure 14(l) | `plots/all-reduce-swing-nd-Best-16x2x2-6.pdf` |
+| Figure 15(a) | `plots/bruckalltoall-r4-static-64-4.pdf` |
+| Figure 15(b) | `plots/bruckallgather-r4-static-64-4.pdf` |
+| Figure 15(c) | `plots/binomial-broadcast-static-64-1.pdf` |
+| Figure 15(d) | `plots/binary-broadcast-static-64-1.pdf` |
+| Figure 15(e) | `plots/bruckalltoall-r4-BvN-64-4.pdf` |
+| Figure 15(f) | `plots/bruckallgather-r4-BvN-64-4.pdf` |
+| Figure 15(g) | `plots/binomial-broadcast-BvN-64-1.pdf` |
+| Figure 15(h) | `plots/binary-broadcast-BvN-64-1.pdf` |
+| Figure 15(i) | `plots/bruckalltoall-r4-Best-64-4.pdf` |
+| Figure 15(j) | `plots/bruckallgather-r4-Best-64-4.pdf` |
+| Figure 15(k) | `plots/binomial-broadcast-Best-64-1.pdf` |
+| Figure 15(l) | `plots/binary-broadcast-Best-64-1.pdf` |
+
+The baseline component of each filename describes the plotted speedup ratio: `static` compares the static topology with Harvest, `BvN` compares a schedule that reconfigures every step with Harvest, and `Best` compares the better of
+those two baselines with Harvest.
+
+# Done!
+The scripts above reproduce Figures 8, 14, and 15 of the paper.
+
+If you need to generate additional topologies, for example for the `astra-sim` folder, see the instructions below.
+
+---
+
+# Additional details
+
+The sections below describe the individual tools behind the figure scripts, for running other configurations.
+
+## Generate collectives
 
 Run the generator from the `synthesis` directory. It accepts one of two forms:
 
@@ -80,12 +120,11 @@ To generate the repository's full predefined set in parallel, run:
 
 The script uses up to `nproc` concurrent generator processes and writes the JSON files to `synthesis/collectives/`. The generated documents use the `collective_pattern/v1` schema and record dimensions, port count, byte units, and the communication demand for each step.
 
-# Synthesize Topology Schedules
+## Synthesize Topology Schedules
 
-Build the C++ scheduler after configuring Gurobi:
+Build the C++ scheduler:
 
 ```bash
-source config.sh
 ./buildCpp.sh
 ```
 
@@ -122,10 +161,10 @@ entry `[u, v, k]` assigns `k` directed links (or capacity units) from node `u` t
 ./synthesize-schedules.sh <max-parallel-jobs>
 ```
 
-The sweep reads collective files from `synthesis/collectives/`, writes schedule JSON files to `synthesis/topologies/`, and writes command output to `synthesis/dump/`. Its parameter arrays and enabled experiments are configured
+The sweep reads collective files from `synthesis/collectives/`, writes schedule JSON files to `synthesis/topologies/`, and writes command output to `synthesis/dump/`. This runs the full sweep, about 20,000 schedules, and takes a long time. Its parameter arrays are configured
 directly in the script.
 
-# Plots
+## Plots
 
 The numerical-evaluation plots require `numpy`, `pandas`, `matplotlib`, and
 `seaborn`. First, convert the synthesized topology JSON files into the
@@ -138,36 +177,3 @@ python3 plots.py
 ```
 
 `parse-results.py` reads from `synthesis/topologies/`. `plots.py` reads `numerical-results.csv` and writes its figures to `synthesis/plots/`.
-
-The paper uses the following outputs from `plots.py` in its Numerical optimization figures:
-
-| Paper figure | Generated file |
-| --- | --- |
-| Figure 8 | `plots/all-to-all-nd-3d.pdf` |
-| Figure 14(a) | `plots/all-reduce-swing-nd-static-8x8-4.pdf` |
-| Figure 14(b) | `plots/all-reduce-swing-nd-static-16x4-4.pdf` |
-| Figure 14(c) | `plots/all-reduce-swing-nd-static-8x4x2-6.pdf` |
-| Figure 14(d) | `plots/all-reduce-swing-nd-static-16x2x2-6.pdf` |
-| Figure 14(e) | `plots/all-reduce-swing-nd-BvN-8x8-4.pdf` |
-| Figure 14(f) | `plots/all-reduce-swing-nd-BvN-16x4-4.pdf` |
-| Figure 14(g) | `plots/all-reduce-swing-nd-BvN-8x4x2-6.pdf` |
-| Figure 14(h) | `plots/all-reduce-swing-nd-BvN-16x2x2-6.pdf` |
-| Figure 14(i) | `plots/all-reduce-swing-nd-Best-8x8-4.pdf` |
-| Figure 14(j) | `plots/all-reduce-swing-nd-Best-16x4-4.pdf` |
-| Figure 14(k) | `plots/all-reduce-swing-nd-Best-8x4x2-6.pdf` |
-| Figure 14(l) | `plots/all-reduce-swing-nd-Best-16x2x2-6.pdf` |
-| Figure 15(a) | `plots/bruckalltoall-r4-static-64-4.pdf` |
-| Figure 15(b) | `plots/bruckallgather-r4-static-64-4.pdf` |
-| Figure 15(c) | `plots/binomial-broadcast-static-64-1.pdf` |
-| Figure 15(d) | `plots/binary-broadcast-static-64-1.pdf` |
-| Figure 15(e) | `plots/bruckalltoall-r4-BvN-64-4.pdf` |
-| Figure 15(f) | `plots/bruckallgather-r4-BvN-64-4.pdf` |
-| Figure 15(g) | `plots/binomial-broadcast-BvN-64-1.pdf` |
-| Figure 15(h) | `plots/binary-broadcast-BvN-64-1.pdf` |
-| Figure 15(i) | `plots/bruckalltoall-r4-Best-64-4.pdf` |
-| Figure 15(j) | `plots/bruckallgather-r4-Best-64-4.pdf` |
-| Figure 15(k) | `plots/binomial-broadcast-Best-64-1.pdf` |
-| Figure 15(l) | `plots/binary-broadcast-Best-64-1.pdf` |
-
-The baseline component of each filename describes the plotted speedup ratio: `static` compares the static topology with Harvest, `BvN` compares a schedule that reconfigures every step with Harvest, and `Best` compares the better of
-those two baselines with Harvest.
