@@ -87,7 +87,7 @@ By default, the script reads `alpha-beta.csv` and `static_results.csv` from this
 | Figure 12(b) | `emu-revring.pdf` | Harvest with RD divided by static ring with ring algorithm |
 | Figure 12(c) | `emu-bestringrd.pdf` | Best among static Ring with Ring/RD divided by Harvest with RD |
 
-`plot.py` also generates `bandwidth-measurement.pdf`, which reports effective bandwidth but is not included in the paper. Figure 6(d), comes from the numerical synthesis workflow in `synthesis/plots-rd-emu-params.py`, not from this directory.
+`plot.py` also generates `bandwidth-measurement.pdf`, which reports effective bandwidth but is not included in the paper. Figure 6(d), comes from the numerical synthesis workflow in `synthesis/run-figure6d.sh`, not from this directory.
 
 ## Files
 

@@ -7,6 +7,11 @@ This repository contains scripts and CUDA programs to reproduce the timing resul
 
 The steps below describe how to run each experiment end-to-end, from compilation to figure generation.
 
+| Paper figure | Experiment | Generated file |
+| --- | --- | --- |
+| Figure 10 | Dynamic Programming Timing | `dp_schedule_boxplot.pdf` |
+| Figure 11 | Synchronization Latency | `figure3_synchronization_latency.pdf` |
+
 ---
 
 ## Prerequisites
@@ -88,6 +93,8 @@ The script generates the following figure in the same directory:
 figure3_synchronization_latency.pdf
 ```
 
+This is **Figure 11** of the paper.
+
 ---
 
 ## Experiment 2: Dynamic Programming Timing Experiment
@@ -139,6 +146,8 @@ The script generates the final figure:
 ```text
 dp_schedule_boxplot.pdf
 ```
+
+This is **Figure 10** of the paper.
 
 ---
 

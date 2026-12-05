@@ -60,7 +60,7 @@ Each folder has its own README with step-by-step instructions. Follow the README
 
 | Folder | Reproduces | Where it runs |
 | --- | --- | --- |
-| [`astra-sim`](astra-sim/README.md) (main) | Network simulation, Figures 5 and 9(b) | Docker container |
-| [`synthesis`](synthesis/README.md) | Topology synthesis and numerical evaluation, Figure 8 | Docker container |
-| [`hardware-emulation`](hardware-emulation/README.md) | Hardware experiments, Figures 6, 7, and 9(a) | Measurements: host with the 8-GPU testbed. Plots: Docker container |
+| [`astra-sim`](astra-sim/README.md) (main) | Network simulation, Figures 5, 9(b), and 13 | Docker container |
+| [`synthesis`](synthesis/README.md) | Topology synthesis and numerical evaluation, Figures 6(d), 8, 14, and 15 | Docker container |
+| [`hardware-emulation`](hardware-emulation/README.md) | Hardware experiments, Figures 6, 7, 9(a), and 12 | Measurements: host with the 8-GPU testbed. Plots: Docker container |
 | [`compute-sync`](compute-sync/README.md) | Synchronization experiments, Figures 10 and 11 | CUDA experiments: host with NVIDIA GPUs. Plots: Docker container |

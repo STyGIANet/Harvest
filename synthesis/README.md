@@ -7,6 +7,7 @@ Run all commands in this folder inside the Harvest Docker container (see the [ro
 Each figure has its own script. It builds the scheduler, generates the collectives, synthesizes the schedules, and creates the plots:
 
 ```bash
+./run-figure6d.sh <max-parallel-jobs>
 ./run-figure8.sh  <max-parallel-jobs>
 ./run-figure14.sh <max-parallel-jobs>
 ./run-figure15.sh <max-parallel-jobs>
@@ -16,6 +17,7 @@ Each figure has its own script. It builds the scheduler, generates the collectiv
 
 | Script | Paper figure |
 | --- | --- |
+| `run-figure6d.sh` | Figure 6(d) |
 | `run-figure8.sh` | Figure 8 |
 | `run-figure14.sh` | Figure 14 |
 | `run-figure15.sh` | Figure 15 |
@@ -24,6 +26,7 @@ Intermediate files are written to `collectives/` (collectives), `topologies/` (s
 
 | Paper figure | Generated file |
 | --- | --- |
+| Figure 6(d) | `plots/reduce-scatter-rd-nd-Best-8-1.pdf` |
 | Figure 8 | `plots/all-to-all-nd-3d.pdf` |
 | Figure 14(a) | `plots/all-reduce-swing-nd-static-8x8-4.pdf` |
 | Figure 14(b) | `plots/all-reduce-swing-nd-static-16x4-4.pdf` |
@@ -54,9 +57,17 @@ The baseline component of each filename describes the plotted speedup ratio: `st
 those two baselines with Harvest.
 
 # Done!
-The scripts above reproduce Figures 8, 14, and 15 of the paper.
+The scripts above reproduce Figures 6(d), 8, 14, and 15 of the paper.
 
-If you need to generate additional topologies, for example for the `astra-sim` folder, see the instructions below.
+If you would like to generate the astra-sim topologies, follow this:
+
+```bash
+./synthesize-astra-sim-topologies.sh <max-parallel-jobs>
+```
+
+This synthesizes only the topologies used by the `astra-sim` experiments (64 nodes at 800 Gbps for recursive-doubling all-reduce, Swing all-reduce, and all-to-all), over the same message sizes, reconfiguration delays, and alpha/delta pairs, using astra-sim's file names (e.g., `harvest-halvingDoubling-64-1-4MB-800-500-500-10000000-0.json`). The files are written to `astra-sim-topologies/`; copy the ones you need into `astra-sim/acad/reconfigurable-topologies/`. This is about 1,300 schedules and takes a while.
+
+For other configurations, see the instructions below.
 
 ---
 
