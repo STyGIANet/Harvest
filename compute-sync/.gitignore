@@ -1,9 +1,0 @@
-.venv/
-
-# Compiled CUDA binaries (built by the run scripts)
-dp_schedule_corrected
-master_worker_p2p_plusWarmup
-
-# Generated experiment results and figures
-*.csv
-*.pdf

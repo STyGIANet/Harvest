@@ -77,7 +77,6 @@ PORTS=(1 2)
 ALGS=(all-reduce-rd-nd all-reduce-swing-nd)
 echo "Generating 1D AllReduce"
 for N in ${NODES[@]};do
-	break;
 	for BANDWIDTH in ${BANDWIDTHS[@]};do
 		for ALPHA_DELTA_ID in ${!ALPHAS[@]};do
 			ALPHA=${ALPHAS[$ALPHA_DELTA_ID]}
@@ -126,7 +125,6 @@ NODES=(64 32 16 8)
 ALGS=(all-to-all)
 
 for N in ${NODES[@]};do
-	break;
 	for BANDWIDTH in ${BANDWIDTHS[@]};do
 		# for ALPHA_DELTA_ID in ${!ALPHAS[@]};do
 		# only 500 & 500
@@ -224,7 +222,6 @@ for N in ${NODES[@]};do
 	done
 done
 
-exit
 ############# Bruck's #############
 
 PORTS=(1)
