@@ -15,6 +15,8 @@ Each figure has its own script. It builds the scheduler, generates the collectiv
 
 `max-parallel-jobs` is required. It is the number of schedules synthesized at the same time (e.g., `./run-figure8.sh 8`).
 
+>**Quick start:** Figure 6(d) takes only about a minute with 20 parallel jobs (`./run-figure6d.sh 20`), so it is a good small benchmark to run first.
+
 | Script | Paper figure |
 | --- | --- |
 | `run-figure6d.sh` | Figure 6(d) |
