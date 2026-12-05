@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXE="$SCRIPT_DIR/static_emu_new"
+NSWRAP="${NSWRAP:-$SCRIPT_DIR/nswrap.sh}"
 HOSTFILE="${HOSTFILE:-$SCRIPT_DIR/hostfile}"
 NP="${NP:-8}"
 OUTPUT="$SCRIPT_DIR/alpha-beta.csv"
@@ -80,7 +81,7 @@ for i in "${!PERMS[@]}"; do
     adj_size=$(( size ))
     echo "Running step_id=$i perm=[$perm], size=$adj_size ($name)"
     echo "$perm"
-    result=$(mpirun -np $NP --hostfile $HOSTFILE nswrap $EXE $perm $adj_size)
+    result=$(mpirun -np $NP --hostfile $HOSTFILE $NSWRAP $EXE $perm $adj_size)
     echo "$result,$name,$(( $i+1 ))" >> "$OUTPUT"
 
     sleep 1

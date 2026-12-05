@@ -7,6 +7,7 @@ compute-sync/*
 hardware-emulation/*
 !hardware-emulation/*.*
 !hardware-emulation/plots/
+!hardware-emulation/bluefield-nic-setup-scripts/
 
 # Generated figures (keep after the negations above so they still apply)
 **/*.pdf

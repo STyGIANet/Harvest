@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXE="$SCRIPT_DIR/static_emu_new"
+NSWRAP="${NSWRAP:-$SCRIPT_DIR/nswrap.sh}"
 HOSTFILE="${HOSTFILE:-$SCRIPT_DIR/hostfile}"
 NP="${NP:-8}"
 OUTPUT="$SCRIPT_DIR/static_results.csv"
@@ -81,8 +82,8 @@ for base_size in "${MSG_SIZES[@]}"; do
       fi
 
       echo "Running base=$base_size adjusted=$adj_size perm=$i shift=$shift"
-      #result=$(mpirun -x NCCL_DEBUG_SUBSYS=INIT,NET --hostfile $HOSTFILE -x NCCL_DEBUG=DEBUG nswrap $EXE $perm $adj_size)
-      result=$(mpirun -np $NP --mca orte_base_help_aggregate 0 -x NCCL_DEBUG_SUBSYS=INIT,NET --tag-output  --hostfile $HOSTFILE -x NCCL_DEBUG=DEBUG nswrap $EXE $perm $adj_size)
+      #result=$(mpirun -x NCCL_DEBUG_SUBSYS=INIT,NET --hostfile $HOSTFILE -x NCCL_DEBUG=DEBUG $NSWRAP $EXE $perm $adj_size)
+      result=$(mpirun -np $NP --mca orte_base_help_aggregate 0 -x NCCL_DEBUG_SUBSYS=INIT,NET --tag-output  --hostfile $HOSTFILE -x NCCL_DEBUG=DEBUG $NSWRAP $EXE $perm $adj_size)
 
       echo "$result,$base_size,$((i+1)),$shift" >> "$OUTPUT"
       echo "$result,$base_size,$((i+1)),$shift"

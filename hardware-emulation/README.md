@@ -18,8 +18,8 @@ Collecting measurements (on the host):
 - CUDA and `nvcc`
 - NCCL, with `NCCL_HOME` set to its installation directory
 - An MPI implementation providing `mpicxx` and `mpirun`
-- `nswrap`
-	- This is a custom script we have on our servers that exports NCCL configuration and runs the rest of the bash command 
+- `nswrap.sh` (included in this directory)
+	- A launcher wrapper that exports the per-rank NCCL/NVSHMEM configuration and runs the rest of the command. `alpha-beta.sh` and `run_emu.sh` call it automatically. Set `NSWRAP=/path/to/script` to use a different wrapper. It must be present at the same path on every host listed in the `hostfile`.
 
 Generating plots (in the Harvest Docker container):
 
@@ -37,6 +37,41 @@ export NCCL_HOME=/path/to/nccl
 ./compile.sh
 ```
 This creates `static_emu_new` executable.
+
+## Configure the BlueField-3 DPUs
+
+Before collecting measurements, each BlueField-3 DPU must be configured: first switch it to hardware-offloaded OVS, then install the OVS forwarding rules. The scripts are in [`bluefield-nic-setup-scripts/`](bluefield-nic-setup-scripts/).
+
+> **Important: run these scripts on the BlueField-3 DPU, not on the host operating system.**
+> They configure the DPU's own Open vSwitch (OVS) and e-switch, and refer to bridges (`ovsbr1`, `ovsbr2`) and ports (`p0`, `p1`, `pf0hpf`, `pf1hpf`) that exist only on the DPU's Arm OS. Run on the host, they will fail or configure nothing. Log in to the DPU (for example over SSH) and run them there.
+
+### Step 1: Enable hardware offload
+
+On every DPU, run:
+
+```bash
+bash hw-offload.sh
+```
+
+This script enables OVS hardware offload (`hw-offload=true`, `tc-policy=skip_sw`), prints the resulting OVS configuration, and sets both e-switch functions of the DPU (`pci/0000:03:00.0` and `pci/0000:03:00.1`) to `switchdev` mode. If your DPU's PCI addresses differ, edit them in the script first (`lspci | grep -i mellanox` lists them).
+
+### Step 2: Install the OVS forwarding rules
+
+Then, on each DPU, run the script for the partitions that DPU serves:
+
+| Script | Partitions it configures |
+| --- | --- |
+| `add-ovs-rules-01.sh` | 0 and 1 |
+| `add-ovs-rules-23.sh` | 2 and 3 |
+| `add-ovs-rules-45.sh` | 4 and 5 |
+| `add-ovs-rules-67.sh` | 6 and 7 |
+
+```bash
+# on the DPU that serves partitions 0 and 1
+bash add-ovs-rules-01.sh
+```
+
+This sets up the nics to forward traffic
 
 ## Collect measurements
 
@@ -97,5 +132,8 @@ By default, the script reads `alpha-beta.csv` and `static_results.csv` from this
 - `run_emu.sh`: collects Recursive Doubling permutation measurements
 - `plot.py`: fits the cost model and creates the emulation plots
 - `hostfile`: MPI hosts used by the original testbed
+- `bluefield-nic-setup-scripts/hw-offload.sh`: enables OVS hardware offload and switchdev mode (run on the BlueField-3 DPUs, not on the host)
+- `bluefield-nic-setup-scripts/add-ovs-rules-*.sh`: OVS forwarding rules (run on the BlueField-3 DPUs, not on the host)
+- `nswrap.sh`: launcher wrapper that sets the per-rank NCCL/NVSHMEM environment
 - `alpha-beta.csv`: cost model measurements used by the paper
 - `static_results.csv`: schedule measurements used by the paper
