@@ -12,6 +12,7 @@ The steps below describe how to run each experiment end-to-end, from compilation
 | Figure 10 | Dynamic Programming Timing | `dp_schedule_boxplot.pdf` |
 | Figure 11 | Synchronization Latency | `figure3_synchronization_latency.pdf` |
 
+>**Our results are included.** We have added the measurements from our own runs, `dp_schedule_corrected_experiment_results.csv` (Figure 10) and `p2p_master_worker_times.csv` (Figure 11). If compute resources are unavailable, then you can skip the experiments and go straight to the plotting step of each experiment (`python3 dp_schedule_plot_boxPlot.py` and `python3 sync_latency_figure.py` in the Docker container).
 ---
 
 ## Prerequisites

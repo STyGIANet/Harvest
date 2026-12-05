@@ -42,17 +42,23 @@ N=8
 P=1
 ALG="reduce-scatter-rd-nd"
 
+import sys
+
+# Pass --from-csv to skip reading the synthesized schedule JSONs and plot from numerical-results-merged.csv instead
+FROM_CSV = "--from-csv" in sys.argv
+
 # Parse synthesis results: ALG N P MSG BW ALPHA DELTA ALPHA_R RELAXATION cost num_reconfigs
-with open("numerical-results-fig6d.csv", "w") as out:
-	for ALPHA_R in ALPHARS:
-		for MESSAGE_NAME in MESSAGE_NAMES:
-			OUTFILE = TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
-			with open(OUTFILE, "r") as f:
-				res = json.load(f)
-			print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,res["cost"],res["num_of_reconfigs"], file=out)
+if not FROM_CSV:
+	with open("numerical-results-fig6d.csv", "w") as out:
+		for ALPHA_R in ALPHARS:
+			for MESSAGE_NAME in MESSAGE_NAMES:
+				OUTFILE = TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
+				with open(OUTFILE, "r") as f:
+					res = json.load(f)
+				print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,res["cost"],res["num_of_reconfigs"], file=out)
 
 # Load the parsed results
-df = pd.read_csv("numerical-results-fig6d.csv", delimiter=" ", usecols=[0, 1, 2, 3, 4, 5, 6, 7, 9, 10], names=[
+df = pd.read_csv("numerical-results-merged.csv" if FROM_CSV else "numerical-results-fig6d.csv", delimiter=" ", dtype={"n": str}, usecols=[0, 1, 2, 3, 4, 5, 6, 7, 9, 10], names=[
                  "alg", "n", "ports", "msgname", "bw", "alpha", "delta", "alphar", "cost", "numreconfig"])
 
 plotsdir="plots/"
@@ -88,7 +94,7 @@ def fmt_bytes(n):
 matplotlib.rcParams.update({'font.size': 32})
 
 dat = df[(df["alg"] == ALG) & (df["ports"] == P) &
-         (df["alpha"] == ALPHA) & (df["delta"] == DELTA) & (df["n"] == N)]
+         (df["alpha"] == ALPHA) & (df["delta"] == DELTA) & (df["n"] == str(N))]
 
 # arr: Static / Harvest, arr1: BvN / Harvest, arr2: Best (min of Static and BvN) / Harvest
 arr = np.zeros((len(MESSAGE_NAMES), len(PLOT_ALPHARS)))

@@ -2,9 +2,29 @@
 
 Run all commands in this folder inside the Harvest Docker container (see the [root README](../README.md#docker-setup)). The container already provides Gurobi (with its license), the Python packages used by the plotting scripts, and the `nlohmann` JSON headers, so no further setup is needed.
 
-# Reproduce the paper figures
+# Reproducing the figures
 
-Each figure has its own script. It builds the scheduler, generates the collectives, synthesizes the schedules, and creates the plots:
+There are two ways to get the paper figures, depending on how much compute capacity is available:
+
+1. **Option 1: plot from our results.** Use the results we already computed. This is the quickest route and needs no Gurobi.
+2. **Option 2: replicate from scratch.** Synthesize the schedules yourself and regenerate every figure, one at a time.
+
+## Option 1: plot from our results
+
+[`numerical-results-merged.csv`](numerical-results-merged.csv) holds the synthesis results behind Figures 6(d), 8, 14, and 15, so the plots can be regenerated in moments, without re-synthesizing any schedules. Inside the Harvest Docker container, run:
+
+```bash
+python3 fig6d.py  --from-csv
+python3 fig8.py   --from-csv
+python3 fig14.py  --from-csv
+python3 fig15.py  --from-csv
+```
+
+The plots are written to `plots/` (see the table of generated files under Option 2).
+
+## Option 2: replicate from scratch
+
+To replicate the results from scratch, each figure has its own script. It builds the scheduler, generates the collectives, synthesizes the schedules, and creates the plots:
 
 ```bash
 ./run-figure6d.sh <max-parallel-jobs>

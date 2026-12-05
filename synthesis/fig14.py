@@ -28,61 +28,67 @@ DELTAS=[500]
 RD=0
 
 
+import sys
+
+# Pass --from-csv to skip reading the synthesized schedule JSONs and plot from numerical-results-merged.csv instead
+FROM_CSV = "--from-csv" in sys.argv
+
 # Parse synthesis results: ALG N P MSG BW ALPHA DELTA ALPHA_R RELAXATION cost num_reconfigs
-out = open("numerical-results-fig14.csv", "w")
-PORTS=[4]
-NODES=["16x4", "8x8"]
-ALGS=["all-reduce-swing-nd"]
+if not FROM_CSV:
+	out = open("numerical-results-fig14.csv", "w")
+	PORTS=[4]
+	NODES=["16x4", "8x8"]
+	ALGS=["all-reduce-swing-nd"]
 
-# 2-D shapes: 16x4 and 8x8, 4 ports
-for N in NODES:
-	for BANDWIDTH in BANDWIDTHS:
-		for ALPHA, DELTA in zip(ALPHAS, DELTAS):
-			for ALPHA_R in ALPHARS:
-				for P in PORTS:
-					for ALG in ALGS:
-						for IDX in range(len(MESSAGE_SIZES)):
+	# 2-D shapes: 16x4 and 8x8, 4 ports
+	for N in NODES:
+		for BANDWIDTH in BANDWIDTHS:
+			for ALPHA, DELTA in zip(ALPHAS, DELTAS):
+				for ALPHA_R in ALPHARS:
+					for P in PORTS:
+						for ALG in ALGS:
+							for IDX in range(len(MESSAGE_SIZES)):
 
-							MESSAGE_SIZE=MESSAGE_SIZES[IDX]
-							MESSAGE_NAME=MESSAGE_NAMES[IDX]
+								MESSAGE_SIZE=MESSAGE_SIZES[IDX]
+								MESSAGE_NAME=MESSAGE_NAMES[IDX]
 
-							COLLECTIVE_FILE = COLL_DIR + f"collective-{ALG}-{N}-{P}-{MESSAGE_NAME}.json"
-							OUTFILE= TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
-							DUMPFILE= DUMP_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.dump"
+								COLLECTIVE_FILE = COLL_DIR + f"collective-{ALG}-{N}-{P}-{MESSAGE_NAME}.json"
+								OUTFILE= TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
+								DUMPFILE= DUMP_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.dump"
 							
-							with open(OUTFILE, "r") as f:
-							    res = json.load(f)
-							    cost = res["cost"]
-							    num_of_reconfigs = res["num_of_reconfigs"]
-							    print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,cost,num_of_reconfigs, file=out)
+								with open(OUTFILE, "r") as f:
+								    res = json.load(f)
+								    cost = res["cost"]
+								    num_of_reconfigs = res["num_of_reconfigs"]
+								    print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,cost,num_of_reconfigs, file=out)
 
-PORTS=[6]
-NODES=["8x4x2", "16x2x2"]
-ALGS=["all-reduce-swing-nd"]
+	PORTS=[6]
+	NODES=["8x4x2", "16x2x2"]
+	ALGS=["all-reduce-swing-nd"]
 
-# 3-D shapes: 8x4x2 and 16x2x2, 6 ports
-for N in NODES:
-	for BANDWIDTH in BANDWIDTHS:
-		for ALPHA, DELTA in zip(ALPHAS, DELTAS):
-			for ALPHA_R in ALPHARS:
-				for P in PORTS:
-					for ALG in ALGS:
-						for IDX in range(len(MESSAGE_SIZES)):
+	# 3-D shapes: 8x4x2 and 16x2x2, 6 ports
+	for N in NODES:
+		for BANDWIDTH in BANDWIDTHS:
+			for ALPHA, DELTA in zip(ALPHAS, DELTAS):
+				for ALPHA_R in ALPHARS:
+					for P in PORTS:
+						for ALG in ALGS:
+							for IDX in range(len(MESSAGE_SIZES)):
 
-							MESSAGE_SIZE=MESSAGE_SIZES[IDX]
-							MESSAGE_NAME=MESSAGE_NAMES[IDX]
+								MESSAGE_SIZE=MESSAGE_SIZES[IDX]
+								MESSAGE_NAME=MESSAGE_NAMES[IDX]
 
-							COLLECTIVE_FILE = COLL_DIR + f"collective-{ALG}-{N}-{P}-{MESSAGE_NAME}.json"
-							OUTFILE= TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
-							DUMPFILE= DUMP_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.dump"
+								COLLECTIVE_FILE = COLL_DIR + f"collective-{ALG}-{N}-{P}-{MESSAGE_NAME}.json"
+								OUTFILE= TOPO_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.json"
+								DUMPFILE= DUMP_DIR + f"harvest-{ALG}-{N}-{P}-{MESSAGE_NAME}-{BANDWIDTH}-{ALPHA}-{DELTA}-{ALPHA_R}-{RELAXATION}.dump"
 							
-							with open(OUTFILE, "r") as f:
-							    res = json.load(f)
-							    cost = res["cost"]
-							    num_of_reconfigs = res["num_of_reconfigs"]
-							    print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,cost,num_of_reconfigs, file=out)
+								with open(OUTFILE, "r") as f:
+								    res = json.load(f)
+								    cost = res["cost"]
+								    num_of_reconfigs = res["num_of_reconfigs"]
+								    print(ALG,N,P,MESSAGE_NAME,BANDWIDTH,ALPHA,DELTA,ALPHA_R,RELAXATION,cost,num_of_reconfigs, file=out)
 
-out.close()
+	out.close()
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -98,7 +104,7 @@ import os
 
 
 # Load the parsed results
-df = pd.read_csv("numerical-results-fig14.csv", delimiter=" ", dtype={"n": str}, usecols=[0, 1, 2, 3, 4, 5, 6, 7, 9, 10], names=[
+df = pd.read_csv("numerical-results-merged.csv" if FROM_CSV else "numerical-results-fig14.csv", delimiter=" ", dtype={"n": str}, usecols=[0, 1, 2, 3, 4, 5, 6, 7, 9, 10], names=[
                  "alg", "n", "ports", "msgname", "bw", "alpha", "delta", "alphar", "cost", "numreconfig"])
 
 # Output directory for the plots
